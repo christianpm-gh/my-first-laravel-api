@@ -1,0 +1,167 @@
+{
+    "info": {
+        "name": "Backend Laravel - Users",
+        "description": "Standardized collection for user CRUD backed by a private JSON store. Fields: name, email, password (hashed by server).",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "auth": { "type": "noauth" },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:8000",
+            "type": "string",
+            "description": "Base URL for local dev (php artisan serve)."
+        },
+        {
+            "key": "id",
+            "value": "1",
+            "type": "string",
+            "description": "Default user ID for read/update/delete tests."
+        }
+    ],
+    "item": [
+        {
+            "name": "Users",
+            "item": [
+                {
+                    "name": "Get All Users",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/backend",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "backend"]
+                        },
+                        "description": "Returns all users (sensitive fields removed)."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                                    "pm.test('Response is an array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Get User by ID",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/backend/{{id}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "backend", "{{id}}"]
+                        },
+                        "description": "Returns a single user by ID (404 if missing)."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200 or 404', () => pm.expect([200,404]).to.include(pm.response.code));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Create User",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Eve\",\n  \"email\": \"eve@example.com\",\n  \"password\": \"secret123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/backend",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "backend"]
+                        },
+                        "description": "Creates a new user. Requires name, valid unique email, and password (min 6)."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+                                    "const json = pm.response.json();",
+                                    "pm.test('User has id, name, email', () => { pm.expect(json.user).to.have.keys(['id','name','email','email_verified_at','created_at','updated_at']); });"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Update User",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Alice Updated\",\n  \"email\": \"alice.updated@example.com\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/backend/{{id}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "backend", "{{id}}"]
+                        },
+                        "description": "Updates allowed fields: name, email, password, email_verified_at, remember_token."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200 or 404 or 422 or 409', () => pm.expect([200,404,422,409]).to.include(pm.response.code));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Delete User",
+                    "request": {
+                        "method": "DELETE",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/backend/{{id}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "backend", "{{id}}"]
+                        },
+                        "description": "Deletes a user by ID (404 if missing)."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200 or 404', () => pm.expect([200,404]).to.include(pm.response.code));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
